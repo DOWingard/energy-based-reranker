@@ -22,6 +22,7 @@ import runpod
 
 REPO_REMOTE = "/workspace/repo"
 OUT_REMOTE = "/workspace/out"
+HALT_FILE = ".autoresearch/HALT"   # written by the balance guard; blocks resume
 
 
 def _require(name: str) -> str:
@@ -73,6 +74,8 @@ def cmd_pod_status(args) -> int:
 
 
 def cmd_pod_up(args) -> int:
+    if os.path.exists(HALT_FILE):
+        sys.exit(f"{HALT_FILE} present (balance guard tripped); refusing to resume the pod")
     pod = runpod.get_pod(_pod_id())
     if pod.get("desiredStatus") != "RUNNING":
         runpod.resume_pod(_pod_id(), 1)
@@ -114,13 +117,16 @@ def cmd_push(args) -> int:
     sha = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     rsh = (f"ssh -i {_require('RUNPOD_SSH_KEY')} -p {port} "
            f"-o BatchMode=yes -o StrictHostKeyChecking=accept-new")
-    subprocess.run(
-        ["rsync", "-az", "--delete",
+    # -rltz (not -a): skip owner/group/perms so chown on the pod's network FS does not
+    # warn-and-fail; rc 23/24 are benign partial/vanished-file codes there.
+    r = subprocess.run(
+        ["rsync", "-rltz", "--delete",
          "--exclude", ".git", "--exclude", ".venv", "--exclude", "results/",
          "--exclude", "__pycache__", "--exclude", ".pytest_cache", "--exclude", "*.pyc",
          "-e", rsh, "./", f"{_user()}@{host}:{REPO_REMOTE}/"],
-        check=True,
     )
+    if r.returncode not in (0, 23, 24):
+        sys.exit(f"rsync push failed (rc={r.returncode})")
     print(sha)
     return 0
 

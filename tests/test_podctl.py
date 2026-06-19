@@ -40,3 +40,13 @@ def test_require_missing_env_exits(monkeypatch):
     monkeypatch.delenv("RUNPOD_API_KEY", raising=False)
     with pytest.raises(SystemExit):
         podctl._pod_id()
+
+
+def test_pod_up_refuses_when_halt_present(monkeypatch, tmp_path):
+    # If the balance guard wrote HALT, pod-up must refuse before any SDK/resume call.
+    halt = tmp_path / "HALT"
+    halt.write_text("balance guard tripped")
+    monkeypatch.setattr(podctl, "HALT_FILE", str(halt))
+    args = podctl.build_parser().parse_args(["pod-up"])
+    with pytest.raises(SystemExit):
+        args.func(args)
