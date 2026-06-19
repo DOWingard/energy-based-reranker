@@ -1,0 +1,22 @@
+src/train.py
+  s_cdf9efc9397b5e::t_3b4f5ebac75efe 87
+configs/base.yaml
+  s_cdf9efc9397b5e::t_42fa5abdaba4c3 12
+  s_cdf9efc9397b5e::t_d2ff934144fb28 21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "490f1e3936705c9bd89b85e98059680b392cfad7",
+  "prompts": {},
+  "sessions": {
+    "s_cdf9efc9397b5e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1a255e6d-6dd9-4823-8202-fd5429f1c434",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Derek Wingard <derekwingard@gmail.com>"
+    }
+  }
+}
