@@ -1,0 +1,21 @@
+# Local CPU test/dev environment. Pinned to the versions installed and import-verified
+# on the development box. No CUDA. Runs the full test suite and the skill controller.
+torch==2.12.0
+transformers==5.9.0
+tokenizers==0.22.2
+numpy==2.4.2
+pandas==3.0.3
+scipy==1.17.1
+scikit-learn==1.8.0
+pyyaml==6.0.3
+pytest==9.0.2
+matplotlib==3.10.8
+huggingface-hub==1.16.1
+datasets==5.0.0
+bm25s==0.3.9
+PyStemmer==3.1.0
+beir==2.2.0
+sentence-transformers==5.5.1
+# pytrec-eval-terrier provides the `pytrec_eval` import module; plain pytrec_eval does
+# not build on Python 3.14.
+pytrec-eval-terrier==0.5.10

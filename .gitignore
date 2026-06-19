@@ -1,0 +1,24 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
+
+# Results: keep the directory, ignore generated artifacts
+results/*
+!results/.gitkeep
+
+# Checkpoints and training outputs
+checkpoints/
+*.pt
+*.ckpt
+
+# HuggingFace / dataset caches
+.cache/
+hf_cache/
+datasets_cache/
+*.jsonl.gz
