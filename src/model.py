@@ -44,9 +44,7 @@ class CrossEncoderEBM(nn.Module):
         if config is not None:
             self.encoder = AutoModelForSequenceClassification.from_config(config=config)
         else:
-            self.encoder = AutoModelForSequenceClassification.from_pretrained(
-                backbone, num_labels=1
-            )
+            self.encoder = _load_pretrained_scorer(backbone)
         hidden = self.encoder.config.hidden_size
 
         if aux_head == "none":
@@ -89,6 +87,50 @@ class CrossEncoderEBM(nn.Module):
         """[CLS] representation of a query-only encoding through the backbone."""
         out = self.encoder.base_model(input_ids=input_ids, attention_mask=attention_mask)
         return out.last_hidden_state[:, 0]
+
+
+def _load_pretrained_scorer(backbone: str):
+    """Load the backbone as a single-logit scorer, tolerating bin-only repos.
+
+    transformers refuses to ``torch.load`` a legacy ``pytorch_model.bin`` unless
+    torch >= 2.6 (CVE-2025-32434); several encoder checkpoints (incl. the MiniLM
+    backbone) ship only a ``.bin``. When that gate trips, convert the cached
+    snapshot's ``.bin`` to ``model.safetensors`` once and retry the load — the
+    classifier head is freshly initialized either way.
+    """
+    try:
+        return AutoModelForSequenceClassification.from_pretrained(backbone, num_labels=1)
+    except ValueError as exc:
+        if "safetensors" not in str(exc) and "torch.load" not in str(exc):
+            raise
+        snapshot_dir = _ensure_safetensors_snapshot(backbone)
+        return AutoModelForSequenceClassification.from_pretrained(snapshot_dir, num_labels=1)
+
+
+def _ensure_safetensors_snapshot(backbone: str) -> str:
+    """Materialize a snapshot dir whose weights exist as ``model.safetensors``.
+
+    Downloads the full repo snapshot and, if only a ``.bin`` is present, writes a
+    sibling ``model.safetensors`` from it. Returns the snapshot directory.
+    """
+    import os
+
+    import torch
+    from huggingface_hub import snapshot_download
+    from safetensors.torch import save_file
+
+    snapshot_dir = snapshot_download(backbone)
+    safetensors_path = os.path.join(snapshot_dir, "model.safetensors")
+    if not os.path.exists(safetensors_path):
+        bin_path = os.path.join(snapshot_dir, "pytorch_model.bin")
+        state = torch.load(bin_path, map_location="cpu", weights_only=True)
+        state = {
+            k: v.contiguous().clone()
+            for k, v in state.items()
+            if isinstance(v, torch.Tensor)
+        }
+        save_file(state, safetensors_path, metadata={"format": "pt"})
+    return snapshot_dir
 
 
 def build_tokenizer(backbone: str) -> PreTrainedTokenizerBase:
