@@ -136,8 +136,8 @@ def cmd_train(args) -> int:
     out = f"{OUT_REMOTE}/{args.run_id}"
     remote = (
         f"mkdir -p {out} && cd {REPO_REMOTE} && "
-        f"nohup bash scripts/pod_train_entry.sh {args.config} {out} {args.hours} "
-        f"> {out}/run.log 2>&1 & echo started"
+        f"setsid bash scripts/pod_train_entry.sh {args.config} {out} {args.hours} "
+        f"< /dev/null > {out}/run.log 2>&1 & echo started"
     )
     _remote(host, port, remote, check=True)
     print(json.dumps({"run_id": args.run_id, "out": out}))
