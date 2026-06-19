@@ -9,16 +9,16 @@ model:
   aux_head: none            # ce/margin use none; nce/joint_z override
 
 data:
-  train_queries: 100000     # 30k overfit (eval fell as train loss dropped); more data to generalize
+  train_queries: 30000      # baseline scale (more data did not help)
   n_negatives: 8
-  neg_scheme: bm25_hard     # the realistic regime for the headline
+  neg_scheme: random        # random negs teach coarse relevance; bm25-hard too hard for this small-data regime
 
 optim:
   lr: 2.0e-5
   aux_lr: 5.0e-5            # slightly higher lr for the normalizer head (nce/joint_z)
   weight_decay: 0.01
   warmup_frac: 0.1
-  max_steps: 3000           # ~1 epoch over 100k queries at batch 32 (avoid multi-epoch overfit)
+  max_steps: 1000           # ~1 epoch over 30k queries at batch 32
   batch_size: 32
 
 objective:
