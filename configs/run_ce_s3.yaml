@@ -1,4 +1,0 @@
-# E1 CE baseline, seed 3.
-seed: 3
-objective:
-  name: ce

@@ -1,6 +1,0 @@
-# E1 Sander-Blondel joint partition-function estimator, seed 2.
-seed: 2
-model:
-  aux_head: linear
-objective:
-  name: joint_z
