@@ -1,0 +1,34 @@
+src/variance.py
+  s_cdf9efc9397b5e::t_2f4dbbf8436df8 43
+  s_cdf9efc9397b5e::t_a8aa0664916524 1-19,21-42,44-61
+  s_cdf9efc9397b5e::t_e35acf2d64fdfa 20
+src/objectives.py
+  s_cdf9efc9397b5e::t_8dcf8646348c95 1-33,35-41,43-51,53,56-66,69-93
+  s_cdf9efc9397b5e::t_c6598bdaf2adde 42
+  s_cdf9efc9397b5e::t_09bca3b3cc0846 52
+  s_cdf9efc9397b5e::t_a361c2353b0034 54
+  s_cdf9efc9397b5e::t_60af19ffa4667d 55
+  s_cdf9efc9397b5e::t_9f56869e54ff49 34
+  s_cdf9efc9397b5e::t_ce871cebd9e8cf 67-68
+tests/test_objectives.py
+  s_cdf9efc9397b5e::t_dae4562562fc4c 1-250
+tests/test_variance.py
+  s_cdf9efc9397b5e::t_052cdfc3765dcb 86-88,93
+  s_cdf9efc9397b5e::t_5463e49f74218e 1-85,89-92,94-108
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "2f916a228c98782fbfe3856c219407b990968bdc",
+  "prompts": {},
+  "sessions": {
+    "s_cdf9efc9397b5e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1a255e6d-6dd9-4823-8202-fd5429f1c434",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Derek Wingard <derekwingard@gmail.com>"
+    }
+  }
+}
