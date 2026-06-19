@@ -1,0 +1,13 @@
+# Tiny end-to-end smoke: one BEIR dataset, a few hundred steps. Proves the real
+# MS MARCO -> train -> BM25 -> rerank -> metrics pipeline wires together on the pod.
+data:
+  train_queries: 2000
+  n_negatives: 8
+
+optim:
+  max_steps: 50
+  batch_size: 16
+
+eval:
+  beir_datasets: [scifact]
+  k_values: [10, 100]

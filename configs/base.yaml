@@ -1,0 +1,33 @@
+# Shared defaults = the minimized single-GPU profile (the CE baseline run).
+# Per-objective and smoke configs override only what they change.
+seed: 1
+out_dir: results
+
+model:
+  backbone: nreimers/MiniLM-L6-H384-uncased
+  max_len: 256
+  aux_head: none            # ce/margin use none; nce/joint_z override
+
+data:
+  train_queries: 30000      # streamed subset; objective comparison stays valid at this scale
+  n_negatives: 8
+  neg_scheme: bm25_hard     # the realistic regime for the headline
+
+optim:
+  lr: 2.0e-5
+  aux_lr: 5.0e-5            # slightly higher lr for the normalizer head (nce/joint_z)
+  weight_decay: 0.01
+  warmup_frac: 0.1
+  max_steps: 1000           # ~1 epoch over 30k queries at batch 32
+  batch_size: 32
+
+objective:
+  name: ce
+  margin: 1.0
+  clamp: 20.0               # clamp s - tau before exp (joint_z/nce stability)
+  tau_init: log_n
+
+eval:
+  beir_datasets: [scifact, nfcorpus, fiqa, arguana, scidocs]
+  k_values: [10, 100]
+  bm25_cache_dir: cache/bm25

@@ -1,0 +1,5 @@
+# E1: Sander-Blondel joint partition-function estimator with a learned tau(q) head.
+model:
+  aux_head: linear
+objective:
+  name: joint_z

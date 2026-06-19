@@ -22,3 +22,6 @@ checkpoints/
 hf_cache/
 datasets_cache/
 *.jsonl.gz
+
+# autoresearch loop runtime state
+.autoresearch/

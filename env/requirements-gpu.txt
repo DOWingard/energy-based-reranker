@@ -1,0 +1,18 @@
+# RunPod GPU training environment (Python 3.11). Installed into /workspace/venv
+# with --system-site-packages, so torch + CUDA come from the RunPod PyTorch image
+# and persist across pod restarts. Pinned to the versions resolved on the pod.
+#
+# torch is image-provided (2.4.1+cu124) and reused via system-site-packages:
+# torch==2.4.1
+transformers==5.12.1
+tokenizers==0.22.2
+datasets==5.0.0
+huggingface-hub==1.20.1
+beir==2.2.0
+bm25s==0.3.9
+PyStemmer==3.1.0
+sentence-transformers==5.6.0
+pandas==3.0.3
+accelerate==1.14.0
+pytrec_eval==0.5
+numpy==2.4.6

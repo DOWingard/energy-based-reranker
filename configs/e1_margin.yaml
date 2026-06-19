@@ -1,0 +1,3 @@
+# E1: pairwise margin energy (classic energy-based reranking).
+objective:
+  name: margin
