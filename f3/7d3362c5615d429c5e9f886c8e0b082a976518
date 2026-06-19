@@ -1,0 +1,26 @@
+src/eval_beir.py
+  s_cdf9efc9397b5e::t_2566309f80b34a 1-21,23-58,61-96
+  s_cdf9efc9397b5e::t_97f6675cb7f655 59-60
+  s_cdf9efc9397b5e::t_d36acdf0c1a2c3 22
+tests/test_eval_beir.py
+  s_cdf9efc9397b5e::t_ce223736ff59a3 1-18,22-109,113,116-121,123-135,138,141-147,149-154
+  s_cdf9efc9397b5e::t_da5d4e2e9795cb 19-21
+  s_cdf9efc9397b5e::t_00f766a901ac21 136-137,139-140,148
+  s_cdf9efc9397b5e::t_4520efe4608cef 110-112,114-115,122
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "f37d3362c5615d429c5e9f886c8e0b082a976518",
+  "prompts": {},
+  "sessions": {
+    "s_cdf9efc9397b5e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1a255e6d-6dd9-4823-8202-fd5429f1c434",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Derek Wingard <derekwingard@gmail.com>"
+    }
+  }
+}
