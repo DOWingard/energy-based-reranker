@@ -1,0 +1,21 @@
+tests/test_model.py
+  s_cdf9efc9397b5e::t_bca24669fa4ad7 68-78
+src/model.py
+  s_cdf9efc9397b5e::t_c43f2c82e8bc5f 148-152,157
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "630996241e67547d3ea72e6775bb5d649a248cd8",
+  "prompts": {},
+  "sessions": {
+    "s_cdf9efc9397b5e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1a255e6d-6dd9-4823-8202-fd5429f1c434",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Derek Wingard <derekwingard@gmail.com>"
+    }
+  }
+}
