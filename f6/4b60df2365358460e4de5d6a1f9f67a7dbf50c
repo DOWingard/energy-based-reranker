@@ -1,0 +1,23 @@
+tests/test_podctl.py
+  s_cdf9efc9397b5e::t_9fa9b341294a01 43-52
+src/autoresearch/podctl.py
+  s_cdf9efc9397b5e::t_b3a4c09f03d2fe 25
+  s_cdf9efc9397b5e::t_bc3cdc5397d705 120-123,128-129
+  s_cdf9efc9397b5e::t_a4932220a31a49 77-78
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "f64b60df2365358460e4de5d6a1f9f67a7dbf50c",
+  "prompts": {},
+  "sessions": {
+    "s_cdf9efc9397b5e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1a255e6d-6dd9-4823-8202-fd5429f1c434",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Derek Wingard <derekwingard@gmail.com>"
+    }
+  }
+}
