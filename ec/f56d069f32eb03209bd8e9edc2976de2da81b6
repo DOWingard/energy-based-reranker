@@ -1,0 +1,41 @@
+configs/run_ce_s1.yaml
+  s_cdf9efc9397b5e::t_53d585d7245a86 1-4
+configs/run_margin_s1.yaml
+  s_cdf9efc9397b5e::t_53d585d7245a86 1-4
+configs/run_joint_z_s3.yaml
+  s_cdf9efc9397b5e::t_53d585d7245a86 1-6
+configs/run_joint_z_s1.yaml
+  s_cdf9efc9397b5e::t_53d585d7245a86 1-6
+configs/run_nce_s3.yaml
+  s_cdf9efc9397b5e::t_53d585d7245a86 1-6
+configs/run_margin_s3.yaml
+  s_cdf9efc9397b5e::t_53d585d7245a86 1-4
+configs/run_nce_s1.yaml
+  s_cdf9efc9397b5e::t_53d585d7245a86 1-6
+configs/run_ce_s3.yaml
+  s_cdf9efc9397b5e::t_53d585d7245a86 1-4
+configs/run_ce_s2.yaml
+  s_cdf9efc9397b5e::t_53d585d7245a86 1-4
+configs/run_joint_z_s2.yaml
+  s_cdf9efc9397b5e::t_53d585d7245a86 1-6
+configs/run_margin_s2.yaml
+  s_cdf9efc9397b5e::t_53d585d7245a86 1-4
+configs/run_nce_s2.yaml
+  s_cdf9efc9397b5e::t_53d585d7245a86 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "ecf56d069f32eb03209bd8e9edc2976de2da81b6",
+  "prompts": {},
+  "sessions": {
+    "s_cdf9efc9397b5e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1a255e6d-6dd9-4823-8202-fd5429f1c434",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Derek Wingard <derekwingard@gmail.com>"
+    }
+  }
+}
