@@ -1,0 +1,21 @@
+configs/probe_ce_long.yaml
+  s_cdf9efc9397b5e::t_88d489e18db1fa 1-10
+src/train.py
+  s_cdf9efc9397b5e::t_1e9b90a4b7c1db 87-88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "eea38062a974b7862750da525a5656fba4902f9e",
+  "prompts": {},
+  "sessions": {
+    "s_cdf9efc9397b5e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1a255e6d-6dd9-4823-8202-fd5429f1c434",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Derek Wingard <derekwingard@gmail.com>"
+    }
+  }
+}
