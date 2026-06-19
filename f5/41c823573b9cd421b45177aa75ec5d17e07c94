@@ -1,0 +1,30 @@
+src/train.py
+  s_cdf9efc9397b5e::t_f7eedbae224938 340
+  s_cdf9efc9397b5e::t_f22c284d9c14a4 227-231
+  s_cdf9efc9397b5e::t_604e342d5d4825 191
+  s_cdf9efc9397b5e::t_8c1de0ada811db 215
+  s_cdf9efc9397b5e::t_8be0fbd12998ec 240-311,316-324,326-339,341-347
+src/eval_beir.py
+  s_cdf9efc9397b5e::t_e300316340830d 116-147,149-186
+  s_cdf9efc9397b5e::t_f7eedbae224938 148
+  s_cdf9efc9397b5e::t_01e07c21ad9723 27-34,40,53-54
+  s_cdf9efc9397b5e::t_9d11e4acc5c2f9 82-87,89,93-94,96-97
+tests/test_cli.py
+  s_cdf9efc9397b5e::t_3bef702efccb20 1-96
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "f541c823573b9cd421b45177aa75ec5d17e07c94",
+  "prompts": {},
+  "sessions": {
+    "s_cdf9efc9397b5e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1a255e6d-6dd9-4823-8202-fd5429f1c434",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Derek Wingard <derekwingard@gmail.com>"
+    }
+  }
+}
