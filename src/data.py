@@ -52,14 +52,19 @@ class MarcoStore:
             repo_id=_HARD_NEG_REPO, filename=_HARD_NEG_FILE, repo_type="dataset",
             cache_dir=cache_dir,
         )
+        # ~38% of qids in this file carry an empty "pos" list, and a few have a
+        # too-thin bm25 list; both are unusable for sampling, so drop them before
+        # subsetting (otherwise the seeded subset includes dead queries that crash
+        # the sampler). Keep only qids with a positive and a non-empty bm25 list.
         relations: dict[int, dict] = {}
         with gzip.open(gz, "rt", encoding="utf-8") as f:
             for line in f:
                 row = json.loads(line)
-                relations[int(row["qid"])] = {
-                    "pos": [int(p) for p in row["pos"]],
-                    "neg": {sys: [int(p) for p in pids] for sys, pids in row["neg"].items()},
-                }
+                pos = [int(p) for p in row.get("pos", [])]
+                neg = {sys: [int(p) for p in pids] for sys, pids in row.get("neg", {}).items()}
+                if not pos or not neg.get("bm25"):
+                    continue
+                relations[int(row["qid"])] = {"pos": pos, "neg": neg}
 
         rng = random.Random(seed)
         all_qids = sorted(relations.keys())
@@ -67,11 +72,13 @@ class MarcoStore:
         kept = set(all_qids[:train_queries])
         relations = {q: relations[q] for q in all_qids if q in kept}
 
+        # Only the positive and bm25 passages are ever materialized as text (the
+        # only ids the schemes sample), so the corpus scan stays small instead of
+        # pulling text for all 13 mining systems' negatives.
         needed_pids: set[int] = set()
         for rel in relations.values():
             needed_pids.update(rel["pos"])
-            for pids in rel["neg"].values():
-                needed_pids.update(pids)
+            needed_pids.update(rel["neg"].get("bm25", []))
 
         passages: dict[int, str] = {}
         for row in load_dataset(_TEXT_REPO, "corpus", split="train", streaming=True):
