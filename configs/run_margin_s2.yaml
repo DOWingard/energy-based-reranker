@@ -1,0 +1,4 @@
+# E1 pairwise margin energy, seed 2.
+seed: 2
+objective:
+  name: margin

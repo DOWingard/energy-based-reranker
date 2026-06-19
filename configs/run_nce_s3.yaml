@@ -1,0 +1,6 @@
+# E1 NCE with a learned per-query log-normalizer head, seed 3.
+seed: 3
+model:
+  aux_head: linear
+objective:
+  name: nce
