@@ -1,0 +1,3 @@
+seed: 2
+model: {aux_head: linear}
+objective: {name: joint_z}
