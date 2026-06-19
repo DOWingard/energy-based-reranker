@@ -157,6 +157,10 @@ def collate(batch_rows, tokenizer, max_len: int) -> dict:
     Returns separate positive and negative encodings plus split log q_ref tensors.
     Negatives are flattened row-major: row b occupies neg rows [b*N : (b+1)*N], so
     the caller reshapes neg scores to (B, N) and the positive stays in slot 0.
+
+    Also emits ``q_enc``: a query-only (single-text) encoding aligned row-for-row
+    with the positives, which the aux objectives (nce/joint_z) read in train_step
+    to compute the per-query normalizer head tau_phi/c_phi.
     """
     from src.model import encode_pair
 
@@ -176,10 +180,14 @@ def collate(batch_rows, tokenizer, max_len: int) -> dict:
 
     pos_enc = encode_pair(tokenizer, queries, pos_docs, max_len)
     neg_enc = encode_pair(tokenizer, neg_queries, neg_docs, max_len)
+    q_enc = tokenizer(
+        queries, truncation=True, max_length=max_len, padding=True, return_tensors="pt"
+    )
     B = len(batch_rows)
     return {
         "pos_enc": pos_enc,
         "neg_enc": neg_enc,
+        "q_enc": q_enc,
         "log_qref_pos": torch.stack(log_qref_pos).to(torch.double),
         "log_qref_neg": torch.stack(log_qref_neg).to(torch.double).view(B, n),
         "batch_size": B,

@@ -108,6 +108,40 @@ def test_one_step_logs_variance_keys(tiny_vocab_size, tiny_tokenizer):
     assert "chi2_mean" in metrics and "neg_phase_grad_var" in metrics
 
 
+def _aux_batch(tiny_tokenizer):
+    """A collated batch carrying q_enc, exactly as the pod's build_run produces it.
+
+    Built through src.data.collate so the query-only encoding the aux objectives
+    need is present; the broken pre-fix path omits q_enc and the aux stays None.
+    """
+    from src.data import collate
+
+    rows = [
+        ("the cat sat", "the cat sat on the mat", ["red mat", "dog warm"],
+         torch.full((3,), -2.0, dtype=torch.double)),
+        ("quantum physics", "physics quantum mechanics", ["cats love", "blue sky"],
+         torch.full((3,), -2.0, dtype=torch.double)),
+    ]
+    return collate(rows, tiny_tokenizer, max_len=16)
+
+
+@pytest.mark.smoke
+@pytest.mark.parametrize("objective_name", ["joint_z", "nce"])
+def test_aux_objective_step_runs_end_to_end(tiny_vocab_size, tiny_tokenizer, objective_name):
+    # Integration: an aux objective trained through train_step on a collated batch
+    # must produce a finite loss with the aux head actually engaged (params change,
+    # incl. the aux head). The pre-fix collate omitted q_enc, so aux was None and
+    # _nce/_joint_z raised ValueError; this pins the end-to-end aux wiring.
+    model = _model(tiny_vocab_size, aux_head="linear")
+    cfg = _Cfg(objective_name=objective_name)
+    opt, sched = build_optimizer(model, cfg.optim)
+    aux_before = [p.detach().clone() for p in model._aux.parameters()]
+    metrics = train_step(model, _aux_batch(tiny_tokenizer), cfg, opt, sched)
+    assert torch.isfinite(torch.tensor(metrics["loss"]))
+    aux_after = [p.detach().clone() for p in model._aux.parameters()]
+    assert any(not torch.equal(b, a) for b, a in zip(aux_before, aux_after))
+
+
 # --------------------- checkpoint / resume identity ---------------------
 
 @pytest.mark.smoke

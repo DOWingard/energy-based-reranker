@@ -107,6 +107,28 @@ def test_collate_shapes(store, tiny_tokenizer):
 
 
 @pytest.mark.cpu
+def test_collate_emits_query_only_encoding(store, tiny_tokenizer):
+    # The aux objectives (nce/joint_z) read a query-only encoding via train_step's
+    # batch["q_enc"]; collate must build it (one row per query, single-text, not a
+    # pair) so the aux head can run on the pod. Without this the aux stays None and
+    # the loss raises. q_enc rows align with the positives (same query order).
+    sampler = NegativeSampler(store, scheme="bm25_hard", n=3, seed=0, pool_pids=list(store.passages))
+    rows = [sampler.sample(q) for q in store.qids()]
+    batch_rows = [
+        (store.query_text(q), store.passage_text(pos), [store.passage_text(p) for p in negs], lq)
+        for q, (pos, negs, lq) in zip(store.qids(), rows)
+    ]
+    out = collate(batch_rows, tiny_tokenizer, max_len=16)
+    B = len(store.qids())
+    assert "q_enc" in out
+    assert out["q_enc"]["input_ids"].shape[0] == B
+    assert "attention_mask" in out["q_enc"]
+    # query-only encoding has no doc segment: every token_type_id is 0 (if present).
+    if "token_type_ids" in out["q_enc"]:
+        assert int(out["q_enc"]["token_type_ids"].sum().item()) == 0
+
+
+@pytest.mark.cpu
 def test_collate_alignment(store, tiny_tokenizer):
     # Marker test: positives are the long docs, and each row's negatives carry a
     # distinct per-row token-length signature (row 0 short, row 1 long). A
