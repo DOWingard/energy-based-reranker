@@ -1,0 +1,25 @@
+tests/test_data.py
+  s_cdf9efc9397b5e::t_75d91aa36fd281 111-114,116-119,123,125,128-130
+  s_cdf9efc9397b5e::t_6e89b071e4744e 1-110,115,120-122,124,126-127,131-180
+src/data.py
+  s_cdf9efc9397b5e::t_75c968dc38255c 124
+  s_cdf9efc9397b5e::t_6ce9bbfd0bed3d 1-123,125-134,136-165,167,169-198
+  s_cdf9efc9397b5e::t_d640a3822e14e4 166,168
+  s_cdf9efc9397b5e::t_9fdaf38c7b8eff 135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "f5acdf3872ca1c6d971176685c9ad878363ad70f",
+  "prompts": {},
+  "sessions": {
+    "s_cdf9efc9397b5e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1a255e6d-6dd9-4823-8202-fd5429f1c434",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Derek Wingard <derekwingard@gmail.com>"
+    }
+  }
+}
