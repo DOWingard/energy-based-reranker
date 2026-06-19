@@ -200,3 +200,54 @@ def test_from_hf_mocked(monkeypatch, tmp_path):
     assert set(s.qids()) == {1, 2}
     assert s.passage_text(100) == "text 100"     # int->str join handled
     assert s.query_text(1) == "query 1"
+
+
+@pytest.mark.cpu
+def test_from_hf_caches_store(monkeypatch, tmp_path):
+    """A second from_hf with the same (train_queries, seed) loads from disk and
+    does not re-stream: the corpus/queries scan is the per-run bottleneck, so it
+    must run once per key. The cached store is identical to the freshly built one.
+    """
+    import gzip
+    import json
+
+    import src.data as data_mod
+
+    gz_path = tmp_path / "hn.jsonl.gz"
+    with gzip.open(gz_path, "wt", encoding="utf-8") as f:
+        for r in [{"qid": 1, "pos": [100], "neg": {"bm25": [101, 102]}},
+                  {"qid": 2, "pos": [103], "neg": {"bm25": [104, 105]}}]:
+            f.write(json.dumps(r) + "\n")
+    monkeypatch.setattr(data_mod, "hf_hub_download", lambda **kw: str(gz_path))
+
+    calls = {"n": 0}
+
+    class _FakeDS:
+        def __init__(self, mapping):
+            self._m = mapping
+
+        def __iter__(self):
+            return iter(self._m)
+
+    def fake_load_dataset(repo, subset, **kw):
+        calls["n"] += 1
+        if subset == "corpus":
+            return _FakeDS([{"passage_id": str(p), "passage": f"text {p}"} for p in range(100, 106)])
+        return _FakeDS([{"query_id": str(q), "query": f"query {q}"} for q in (1, 2)])
+
+    monkeypatch.setattr(data_mod, "load_dataset", fake_load_dataset)
+
+    s1 = MarcoStore.from_hf(train_queries=2, seed=0, cache_dir=str(tmp_path))
+    first_calls = calls["n"]
+    assert first_calls > 0                       # built fresh: loaders ran
+
+    s2 = MarcoStore.from_hf(train_queries=2, seed=0, cache_dir=str(tmp_path))
+    assert calls["n"] == first_calls             # cache hit: loaders did NOT run again
+    # identical content
+    assert s2.relations == s1.relations
+    assert s2.queries == s1.queries
+    assert s2.passages == s1.passages
+
+    # a different key must NOT hit the first key's cache (re-streams).
+    MarcoStore.from_hf(train_queries=1, seed=0, cache_dir=str(tmp_path))
+    assert calls["n"] > first_calls

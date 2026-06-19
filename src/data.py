@@ -10,6 +10,8 @@ from __future__ import annotations
 import gzip
 import json
 import math
+import os
+import pickle
 import random
 from dataclasses import dataclass
 from typing import Iterable
@@ -41,13 +43,30 @@ class MarcoStore:
     def qids(self) -> list[int]:
         return list(self.relations.keys())
 
+    def _state(self) -> dict:
+        return {"queries": self.queries, "passages": self.passages, "relations": self.relations}
+
+    @classmethod
+    def _from_state(cls, state: dict) -> "MarcoStore":
+        return cls(queries=state["queries"], passages=state["passages"],
+                   relations=state["relations"])
+
     @classmethod
     def from_hf(cls, train_queries: int, seed: int, cache_dir: str) -> "MarcoStore":
         """Load and join the hard-negatives file with the companion text dataset.
 
         IDs in the negatives file are int; the text dataset exposes str, so the
         join casts on lookup. Deterministic subset by seeded shuffle of qids.
+
+        The fully built store is cached to disk keyed by (train_queries, seed):
+        the corpus/queries streaming scan is the per-run bottleneck, so a second
+        run with the same key loads the store instead of re-streaming.
         """
+        store_path = os.path.join(cache_dir, f"marco_store_q{train_queries}_s{seed}.pkl")
+        if os.path.exists(store_path):
+            with open(store_path, "rb") as f:
+                return cls._from_state(pickle.load(f))
+
         gz = hf_hub_download(
             repo_id=_HARD_NEG_REPO, filename=_HARD_NEG_FILE, repo_type="dataset",
             cache_dir=cache_dir,
@@ -94,7 +113,13 @@ class MarcoStore:
             if qid in relations:
                 queries[qid] = row["query"]
 
-        return cls(queries=queries, passages=passages, relations=relations)
+        store = cls(queries=queries, passages=passages, relations=relations)
+        os.makedirs(cache_dir, exist_ok=True)
+        tmp = store_path + ".tmp"
+        with open(tmp, "wb") as f:
+            pickle.dump(store._state(), f, protocol=pickle.HIGHEST_PROTOCOL)
+        os.replace(tmp, store_path)      # atomic: a partial dump never looks complete
+        return store
 
 
 class NegativeSampler:
