@@ -145,12 +145,16 @@ def encode_pair(
 ) -> dict[str, torch.Tensor]:
     """Tokenize (query, doc) pairs into ``[CLS] q [SEP] d [SEP]``.
 
-    ``truncation='only_second'`` protects the query and truncates the document.
+    ``truncation='longest_first'`` truncates the longer segment first, so a long
+    document is cut while a short query is preserved (the common reranking case),
+    yet an over-long query alone is clamped to ``max_len`` rather than raising
+    (some BEIR queries exceed max_len; ``only_second`` has no doc room to cut and
+    errors there).
     """
     return tokenizer(
         queries,
         docs,
-        truncation="only_second",
+        truncation="longest_first",
         max_length=max_len,
         padding=True,
         return_tensors="pt",

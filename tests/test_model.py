@@ -65,6 +65,18 @@ def test_encode_pair_truncates_doc_not_query(tiny_tokenizer):
 
 
 @pytest.mark.cpu
+def test_encode_pair_handles_overlong_query(tiny_tokenizer):
+    # Some BEIR queries (e.g. arguana argument passages) exceed max_len on their
+    # own. The fast tokenizer raises under truncation="only_second" because there
+    # is no doc room left to truncate; encoding must instead clamp to max_len
+    # without crashing so the whole headline subset can be reranked.
+    long_query = " ".join(["cat"] * 60)
+    enc = encode_pair(tiny_tokenizer, [long_query], ["the mat"], max_len=16)
+    assert enc["input_ids"].shape == (1, 16)
+    assert torch.isfinite(enc["input_ids"].float()).all()
+
+
+@pytest.mark.cpu
 def test_aux_none_returns_none(tiny_tokenizer, tiny_vocab_size):
     model = _build("none", tiny_vocab_size)
     assert model.has_aux is False
