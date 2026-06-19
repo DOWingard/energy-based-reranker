@@ -1,0 +1,36 @@
+src/seeding.py
+  s_cdf9efc9397b5e::t_b2163e99e02458 1-19,21-24
+  s_cdf9efc9397b5e::t_8696d18b6b174c 20
+tests/test_env.py
+  s_cdf9efc9397b5e::t_b76d06ad8e9b58 1-45
+tests/test_seeding.py
+  s_cdf9efc9397b5e::t_5cd960987bd41b 1-45
+.gitignore
+  s_cdf9efc9397b5e::t_183828922471a3 1-24
+pytest.ini
+  s_cdf9efc9397b5e::t_ae9ce92211ff95 1-7
+env/requirements-cpu.txt
+  s_cdf9efc9397b5e::t_9228783c21fe96 1-21
+src/env.py
+  s_cdf9efc9397b5e::t_b877597fe3a393 1-19,21-29
+  s_cdf9efc9397b5e::t_5a09b5bd5a6696 20
+tests/conftest.py
+  s_cdf9efc9397b5e::t_e041b51da602a1 1-149
+  s_cdf9efc9397b5e::t_2060c21397a31d 150-151
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "57c8df055ea5bd28bad2b527dfeb5141ee9b9e49",
+  "prompts": {},
+  "sessions": {
+    "s_cdf9efc9397b5e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1a255e6d-6dd9-4823-8202-fd5429f1c434",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Derek Wingard <derekwingard@gmail.com>"
+    }
+  }
+}
