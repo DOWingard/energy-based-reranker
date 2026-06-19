@@ -1,0 +1,32 @@
+tests/test_train_smoke.py
+  s_cdf9efc9397b5e::t_e7cf3f8fef62cf 252-255,260
+  s_cdf9efc9397b5e::t_fe95bf9f14d35e 198-199
+  s_cdf9efc9397b5e::t_880f8ea66e8a19 257-258
+  s_cdf9efc9397b5e::t_ad43fe8a6e5de4 1-70,72-143,149,162-163,165-171,175-182,195-197,200-212,222-251,256,259,261-291
+  s_cdf9efc9397b5e::t_344f62c66289a5 213-221
+  s_cdf9efc9397b5e::t_30a5ca9582d3c6 71
+  s_cdf9efc9397b5e::t_e80de68127b01f 144-148,150-161,164,172-174
+  s_cdf9efc9397b5e::t_a9346827d20c56 183-194
+src/train.py
+  s_cdf9efc9397b5e::t_e2599ba38e482b 216
+  s_cdf9efc9397b5e::t_6704ee82e80421 150
+  s_cdf9efc9397b5e::t_8296ad673615fa 196
+  s_cdf9efc9397b5e::t_4383c3510fd3ea 1-147,149,151-195,197-215,217-241
+  s_cdf9efc9397b5e::t_425255dd55f13c 148
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "9200827289fc995cef31427416235715d51300f8",
+  "prompts": {},
+  "sessions": {
+    "s_cdf9efc9397b5e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1a255e6d-6dd9-4823-8202-fd5429f1c434",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Derek Wingard <derekwingard@gmail.com>"
+    }
+  }
+}
