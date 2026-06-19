@@ -1,0 +1,25 @@
+results/figures/e1_table.csv
+  s_cdf9efc9397b5e::t_8ef71cfbd430b6 1-5
+README.md
+  s_cdf9efc9397b5e::t_099a32655f8381 1-96
+scripts/build_artifacts.py
+  s_cdf9efc9397b5e::t_0e5c4d01223c3d 1-95
+results/figures/e1_table.md
+  s_cdf9efc9397b5e::t_8ef71cfbd430b6 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "bf3714f9a04b8b8362d86dc34d846a1ca7fe088f",
+  "prompts": {},
+  "sessions": {
+    "s_cdf9efc9397b5e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1a255e6d-6dd9-4823-8202-fd5429f1c434",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Derek Wingard <derekwingard@gmail.com>"
+    }
+  }
+}
