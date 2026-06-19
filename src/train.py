@@ -188,6 +188,7 @@ def train(cfg, model=None, batches=None, dev_data=None,
     bad_evals = 0
     stopped_early = False
     stopped_on_walltime = False
+    saved_best = False
     log_rows = []
 
     batch_list = list(batches)
@@ -211,6 +212,7 @@ def train(cfg, model=None, batches=None, dev_data=None,
                 bad_evals = 0
                 save_checkpoint(os.path.join(cfg.out_dir, "best.pt"),
                                 model, optimizer, scheduler, step, best)
+                saved_best = True
             else:
                 bad_evals += 1
                 if bad_evals >= patience:
@@ -222,6 +224,11 @@ def train(cfg, model=None, batches=None, dev_data=None,
     _write_log(os.path.join(cfg.out_dir, "train_log.csv"), log_rows)
     save_checkpoint(os.path.join(cfg.out_dir, "last.pt"),
                     model, optimizer, scheduler, step, best)
+    # Eval always loads best.pt; when no dev eval ran (or none improved), the
+    # final weights are the best available, so write them there too.
+    if not saved_best:
+        save_checkpoint(os.path.join(cfg.out_dir, "best.pt"),
+                        model, optimizer, scheduler, step, best)
     return {
         "step": step,
         "best": best,
@@ -230,12 +237,111 @@ def train(cfg, model=None, batches=None, dev_data=None,
     }
 
 
-def main(config_path: str, max_minutes: float | None = None) -> None:
-    """CLI entry: load cfg + build everything, then train. Pod-side path."""
+def build_run(cfg) -> "tuple[object, object, list[dict]]":
+    """Construct (model, tokenizer, batches) from a config on the pod.
+
+    Downloads the backbone and the MS MARCO subset, builds the negative sampler,
+    and materializes enough collated batches to cover ``max_steps`` (cycling the
+    sampled queries). Returns CPU/GPU-agnostic objects; the caller moves them.
+    """
+    from src.data import MarcoStore, NegativeSampler, collate
+    from src.model import CrossEncoderEBM, build_tokenizer
+
+    model = CrossEncoderEBM(cfg.model.backbone, cfg.model.max_len, aux_head=cfg.model.aux_head)
+    tokenizer = build_tokenizer(cfg.model.backbone)
+
+    store = MarcoStore.from_hf(cfg.data.train_queries, cfg.seed, _hf_cache_dir())
+    pool_pids = list(store.passages.keys()) if cfg.data.neg_scheme == "random" else None
+    sampler = NegativeSampler(
+        store, cfg.data.neg_scheme, cfg.data.n_negatives, cfg.seed, pool_pids
+    )
+
+    qids = store.qids()
+    batch_size = cfg.optim.batch_size
+    needed = cfg.optim.max_steps * batch_size
+    batches: list[dict] = []
+    rows: list = []
+    i = 0
+    while len(batches) < cfg.optim.max_steps and qids:
+        qid = qids[i % len(qids)]
+        i += 1
+        pos_pid, neg_pids, log_qref = sampler.sample(qid)
+        rows.append((
+            store.query_text(qid),
+            store.passage_text(pos_pid),
+            [store.passage_text(p) for p in neg_pids],
+            log_qref,
+        ))
+        if len(rows) == batch_size:
+            batches.append(collate(rows, tokenizer, cfg.model.max_len))
+            rows = []
+        if i >= needed:
+            break
+    if rows and not batches:
+        batches.append(collate(rows, tokenizer, cfg.model.max_len))
+    return model, tokenizer, batches
+
+
+def _hf_cache_dir() -> str:
+    """Where MS MARCO downloads land. Honors HF_HOME, falls back to the default."""
+    home = os.environ.get("HF_HOME")
+    return os.path.join(home, "datasets") if home else os.path.expanduser("~/.cache/huggingface")
+
+
+def _to_device(batch: dict, device) -> dict:
+    """Move a collated batch's tensors to ``device`` (encodings + q_ref)."""
+    moved = dict(batch)
+    for key in ("pos_enc", "neg_enc", "q_enc"):
+        if key in batch and batch[key] is not None:
+            moved[key] = {k: v.to(device) for k, v in batch[key].items()}
+    for key in ("log_qref_pos", "log_qref_neg"):
+        if batch.get(key) is not None:
+            moved[key] = batch[key].to(device)
+    return moved
+
+
+def main(config_path: str, max_minutes: float | None = None,
+         out_dir: str | None = None) -> dict[str, float]:
+    """CLI entry: load cfg, build model/data, train under a wall-clock cap.
+
+    ``out_dir`` overrides ``cfg.out_dir`` (the pod entry script supplies an
+    absolute run dir). Honors GPU when present; the same code runs on CPU.
+    """
+    import dataclasses
+
     from src.config import load_config, validate_config
 
     cfg = load_config(config_path)
     validate_config(cfg)
+    if out_dir is not None:
+        cfg = dataclasses.replace(cfg, out_dir=out_dir)
+    os.makedirs(cfg.out_dir, exist_ok=True)
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    model, _, batches = build_run(cfg)
+    model.to(device)
+    batches = [_to_device(b, device) for b in batches]
+
     max_seconds = None if max_minutes is None else max_minutes * 60.0
-    # Model/data construction is the pod path (downloads); not exercised on CPU.
-    train(cfg, max_seconds=max_seconds)
+    summary = train(cfg, model=model, batches=batches, dev_data=None,
+                    max_seconds=max_seconds)
+    print(f"train done: {summary}")
+    return summary
+
+
+def _cli(argv=None) -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(prog="src.train", description="Train the EBM reranker.")
+    parser.add_argument("--config", required=True, help="path to a run config YAML")
+    parser.add_argument("--out", default=None, help="output dir for checkpoints + log (overrides cfg.out_dir)")
+    parser.add_argument("--max-minutes", type=float, default=None, help="wall-clock training cap in minutes")
+    args = parser.parse_args(argv)
+    main(args.config, max_minutes=args.max_minutes, out_dir=args.out)
+    return 0
+
+
+if __name__ == "__main__":
+    import sys
+
+    sys.exit(_cli())
